@@ -48,6 +48,13 @@ export interface PrinterDevice {
     isDefault: boolean
 }
 
+// Remaining prints of a DNP printer (DS-RX1), from lib/dnp/DnpStatus.exe
+export interface PrinterPaper {
+    remaining: number
+    status: number
+    at: number
+}
+
 export interface PrintResult {
     success: boolean
     error?: string

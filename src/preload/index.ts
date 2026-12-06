@@ -6,6 +6,7 @@ import {
     CameraPropertyValues,
     PrinterDevice,
     PrintResult,
+    PrinterPaper,
     PhotoSlot,
     APIResponse
 } from '../shared/types'
@@ -103,6 +104,10 @@ const api = {
             
         getHistory: (): Promise<APIResponse<any[]>> =>
             ipcRenderer.invoke('printer:get-history'),
+
+        // Remaining paper (DNP printers only; null otherwise)
+        getPaper: (): Promise<APIResponse<PrinterPaper | null>> =>
+            ipcRenderer.invoke('printer:paper'),
             
         onQueueUpdate: (callback: (queue: any[]) => void) => {
             const sub = (_: any, data: any[]) => callback(data)
