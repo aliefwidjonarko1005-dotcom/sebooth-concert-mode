@@ -93,6 +93,18 @@
       {
         "from": ".env",
         "to": ".env"
+      },
+      {
+        "from": "src/main/lib/canon/",
+        "to": "lib/canon/",
+        "filter": [
+          "CanonHelper.exe",
+          "CanonCapture.exe",
+          "EDSDK.dll",
+          "EdsImage.dll",
+          "Canon.Eos.Framework.dll",
+          "log4net.dll"
+        ]
       }
     ],
     "win": {
