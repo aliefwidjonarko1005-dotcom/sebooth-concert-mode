@@ -283,6 +283,7 @@ export interface AppConfig {
 
     // Physical Button Indicator Settings (Global & Per-Page Overrides)
     skipTutorial?: boolean // Skip tutorial page and navigate directly to frames
+    autoStart?: boolean // Open the app (kiosk screen) when the user logs in to Windows
     skipViewRequirement?: boolean // Skip mandatory 1-by-1 result viewing requirement on Output Page
     buttonIndicatorEnabled?: boolean
     buttonIndicatorText?: string

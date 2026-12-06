@@ -1866,6 +1866,24 @@ function AdminDashboard(): JSX.Element {
                             </div>
 
                             <div className={styles.timerCard} style={{ gridColumn: '1 / -1' }}>
+                                <h3>Buka otomatis saat PC menyala</h3>
+                                <p>Kalau aktif, Sebooth terbuka sendiri di layar kiosk setiap kali Windows selesai login. Hanya berlaku di aplikasi yang sudah di-install, bukan mode dev.</p>
+                                <div className={styles.timerToggle}>
+                                    <label className={styles.toggleSwitch}>
+                                        <input
+                                            type="checkbox"
+                                            checked={config.autoStart || false}
+                                            onChange={(e) => updateConfig({ autoStart: e.target.checked })}
+                                        />
+                                        <span className={styles.toggleSlider}></span>
+                                    </label>
+                                    <span className={styles.toggleLabel}>
+                                        {config.autoStart ? 'Buka otomatis: aktif' : 'Buka otomatis: mati'}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div className={styles.timerCard} style={{ gridColumn: '1 / -1' }}>
                                 <h3>⏩ Skip View Requirement (Output Page)</h3>
                                 <p>Aktifkan agar pengunjung tidak perlu membuka/melihat hasil foto satu per satu (Strip, GIF, Live Photo) sebelum dapat mengklik tombol Lanjutkan.</p>
                                 <div className={styles.timerToggle}>

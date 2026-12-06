@@ -68,6 +68,7 @@ export class ConfigService {
         buttonRailPositions: [22, 50, 78],
         // Camera Preview Adjustments
         skipTutorial: false,
+        autoStart: false,
         skipViewRequirement: false,
         cameraZoom: 1.0,
         digitalZoom: 1.6, // default view (shared/viewZoom.ts); wide view = 1.0
@@ -96,6 +97,7 @@ export class ConfigService {
         const current = this.getConfig()
         this.config = { ...current, ...updates }
         this.saveConfig()
+        if ('autoStart' in updates) applyAutoStart(this.config)
         
         // Broadcast the update to all webContents (the Local Kiosk Electron screens)
         const windows = require('electron').BrowserWindow.getAllWindows()
@@ -155,5 +157,17 @@ export class ConfigService {
     }
 }
 
+/** Windows login item. Only the installed app: in dev it would register the bare electron.exe. */
+function applyAutoStart(config: AppConfig): void {
+    if (!app.isPackaged) return
+    try {
+        app.setLoginItemSettings({ openAtLogin: !!config.autoStart })
+    } catch (e) {
+        console.warn('[ConfigService] Could not set auto-start:', (e as Error).message)
+    }
+}
+
 // Export a singleton instance
 export const configService = new ConfigService()
+// Re-apply on every start: an update or reinstall can move the exe the login item points to
+app.whenReady().then(() => applyAutoStart(configService.getConfig()))
