@@ -20,7 +20,16 @@ export const GUARD_APPROVE_URL = 'https://www.sebooth.in/admin?tab=booths'
 
 export const SERVER_PUBLIC_KEY = 'MCowBQYDK2VwAyEAJEiE2oh4WdYNcFzX6UtKITZIc8xpoolnoT33GK/agvc='
 
-export const OWNER_KEYS: OwnerKeyPin[] = []
+export const OWNER_KEYS: OwnerKeyPin[] = [
+    {
+        credentialId: 'HqHZS9_hKdyerzrryika46lDTcMCVKiCMcRXbmOsNkc',
+        jwk: { x: 'cDxffHgaqA2ZZPEZUX3Eb1Up2jcjrtISlRYMLEe0kHo', y: 'z5JJgVlPLXBEqawqk2HoEevxHeSXZGyZNQk9oO_2yT4', crv: 'P-256', kty: 'EC' },
+        alg: -7,
+        rpId: 'sebooth.in',
+        origins: ['https://www.sebooth.in', 'https://sebooth.in'],
+        label: 'HP Jonar'
+    }
+]
 
 export const RECOVERY_PUBLIC_KEYS: string[] = ['MCowBQYDK2VwAyEAAe06+8lzuFnBPeKcOibtf4brTc/LplS1L4qSgGuJqOA=']
 
