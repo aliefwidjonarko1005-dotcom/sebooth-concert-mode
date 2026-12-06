@@ -11,6 +11,7 @@ import { sessionsToday, setGuardLocked } from './runtime'
 import { configService } from '../services/ConfigService'
 import { cameraConnected } from '../ipc/camera.ipc'
 import { runRemoteUpdate, updateState } from './updater'
+import { getPrinterPaper } from '../services/PrinterPaperService'
 import { createPublicKey, sign, verify } from 'crypto'
 
 // Booth Guard state machine (see docs/agent/BOOTH_GUARD.md):
@@ -201,6 +202,7 @@ async function heartbeat(): Promise<void> {
             cameraMode: cfg.cameraMode,
             printerReady: !!cfg.printerEnabled && !!cfg.printerName,
             printerName: cfg.printerName || null,
+            paper: getPrinterPaper(), // { remaining, status, at } from DNP printers, else null
             update: updateState()
         }
     })
