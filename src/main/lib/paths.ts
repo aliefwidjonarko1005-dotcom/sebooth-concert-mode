@@ -38,14 +38,15 @@ export function getFFmpegPath(): string {
 /**
  * Get the path to the Google Cloud Storage service account key.
  * - Development: from project root (process.cwd())
- * - Production: bundled in resources/gcs-key.json via extraResources
+ * - Production: bundled in resources/resources/gcs-key.json via extraResources
  */
 export function getGCSKeyPath(): string | null {
     const keyName = process.env.GCS_KEY_PATH || 'google-key.json'
 
     if (app.isPackaged) {
         // Production: check resources directory
-        const prodPath = join(process.resourcesPath, 'gcs-key.json')
+        // extraResources copies resources/ to <app>/resources/resources/, so the key lands there
+        const prodPath = join(getAppResourcesPath(), 'gcs-key.json')
         if (existsSync(prodPath)) {
             console.log(`[Paths] GCS Key (production): ${prodPath}`)
             return prodPath

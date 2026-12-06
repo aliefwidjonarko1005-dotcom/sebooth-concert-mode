@@ -104,6 +104,7 @@ const defaultConfig: AppConfig = {
     cameraOffsetX: 0,
     cameraOffsetY: 0,
     skipTutorial: false,
+    autoStart: false,
     skipViewRequirement: false,
     // Physical Button Indicator Settings
     buttonIndicatorEnabled: false,

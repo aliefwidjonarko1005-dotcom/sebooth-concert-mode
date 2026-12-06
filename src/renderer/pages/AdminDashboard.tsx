@@ -113,6 +113,7 @@ function AdminDashboard(): JSX.Element {
         setIsLoadingQueue(false)
     }
 
+    const [printerPaper, setPrinterPaper] = useState<{ remaining: number; status: number; at: number } | null>(null)
     const fetchPrintData = async () => {
         setIsLoadingPrintData(true)
         try {
@@ -120,6 +121,8 @@ function AdminDashboard(): JSX.Element {
             const h = await apiHelper.getPrintHistory()
             setPrintQueue(q || [])
             setPrintHistory(h || [])
+            const paper = await window.api?.printer?.getPaper?.()
+            setPrinterPaper(paper?.data ?? null)
         } catch(e) {}
         setIsLoadingPrintData(false)
     }
@@ -1866,6 +1869,24 @@ function AdminDashboard(): JSX.Element {
                             </div>
 
                             <div className={styles.timerCard} style={{ gridColumn: '1 / -1' }}>
+                                <h3>Buka otomatis saat PC menyala</h3>
+                                <p>Kalau aktif, Sebooth terbuka sendiri di layar kiosk setiap kali Windows selesai login. Hanya berlaku di aplikasi yang sudah di-install, bukan mode dev.</p>
+                                <div className={styles.timerToggle}>
+                                    <label className={styles.toggleSwitch}>
+                                        <input
+                                            type="checkbox"
+                                            checked={config.autoStart || false}
+                                            onChange={(e) => updateConfig({ autoStart: e.target.checked })}
+                                        />
+                                        <span className={styles.toggleSlider}></span>
+                                    </label>
+                                    <span className={styles.toggleLabel}>
+                                        {config.autoStart ? 'Buka otomatis: aktif' : 'Buka otomatis: mati'}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div className={styles.timerCard} style={{ gridColumn: '1 / -1' }}>
                                 <h3>⏩ Skip View Requirement (Output Page)</h3>
                                 <p>Aktifkan agar pengunjung tidak perlu membuka/melihat hasil foto satu per satu (Strip, GIF, Live Photo) sebelum dapat mengklik tombol Lanjutkan.</p>
                                 <div className={styles.timerToggle}>
@@ -3269,6 +3290,26 @@ function AdminDashboard(): JSX.Element {
                                     {config.printerEnabled ? 'Auto-Printing Enabled' : 'Auto-Printing Disabled'}
                                 </span>
                             </div>
+                        </div>
+
+                        <div className={styles.timerCard} style={{ gridColumn: '1 / -1' }}>
+                            <h3>Sisa kertas printer</h3>
+                            <p>Dibaca langsung dari printer DNP (DS-RX1) lewat USB, diperbarui tiap menit.</p>
+                            {printerPaper ? (
+                                <div style={{ marginTop: '12px' }}>
+                                    <div style={{ fontSize: '32px', fontWeight: 700, color: printerPaper.remaining < 50 ? '#ef4444' : 'white' }}>
+                                        {printerPaper.remaining} lembar
+                                    </div>
+                                    <div style={{ fontSize: '13px', color: '#9ca3af', marginTop: '4px' }}>
+                                        Ukuran 4x6 = ±{printerPaper.remaining * 2} strip 2 inci · diperbarui {new Date(printerPaper.at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
+                                        {printerPaper.remaining < 50 ? ' · segera ganti roll' : ''}
+                                    </div>
+                                </div>
+                            ) : (
+                                <div style={{ marginTop: '12px', fontSize: '13px', color: '#9ca3af' }}>
+                                    Tidak terbaca. Printer DNP belum tercolok/menyala, atau printer bukan DNP.
+                                </div>
+                            )}
                         </div>
 
                         <div className={styles.timerCard} style={{ gridColumn: '1 / -1' }}>

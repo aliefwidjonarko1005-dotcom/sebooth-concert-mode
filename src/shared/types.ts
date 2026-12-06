@@ -48,6 +48,13 @@ export interface PrinterDevice {
     isDefault: boolean
 }
 
+// Remaining prints of a DNP printer (DS-RX1), from lib/dnp/DnpStatus.exe
+export interface PrinterPaper {
+    remaining: number
+    status: number
+    at: number
+}
+
 export interface PrintResult {
     success: boolean
     error?: string
@@ -283,6 +290,7 @@ export interface AppConfig {
 
     // Physical Button Indicator Settings (Global & Per-Page Overrides)
     skipTutorial?: boolean // Skip tutorial page and navigate directly to frames
+    autoStart?: boolean // Open the app (kiosk screen) when the user logs in to Windows
     skipViewRequirement?: boolean // Skip mandatory 1-by-1 result viewing requirement on Output Page
     buttonIndicatorEnabled?: boolean
     buttonIndicatorText?: string
