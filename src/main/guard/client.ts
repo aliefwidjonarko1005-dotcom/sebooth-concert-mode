@@ -7,7 +7,7 @@ import {
 } from '@shared/guardPins'
 import { canonicalJSON, parseBoothCommand, signDeviceRequest, verifyOwnerAssertion, verifyServerResponse, type OwnerAssertion } from './protocol'
 import { atomicWrite, guardDir, loadIdentity, saveIdentity, wipeIdentity, type Identity } from './identity'
-import { sessionsToday, setGuardLocked } from './runtime'
+import { localDay, sessionsToday, setGuardLocked } from './runtime'
 import { configService } from '../services/ConfigService'
 import { cameraConnected } from '../ipc/camera.ipc'
 import { runRemoteUpdate, updateState } from './updater'
@@ -198,6 +198,7 @@ async function heartbeat(): Promise<void> {
             guardState: state.mode,
             uptimeMin: Math.round(process.uptime() / 60),
             sessionsToday: sessionsToday(),
+            day: localDay(), // booth's own date: key for the daily history on the server
             cameraReady: cameraConnected(),
             cameraMode: cfg.cameraMode,
             printerReady: !!cfg.printerEnabled && !!cfg.printerName,
