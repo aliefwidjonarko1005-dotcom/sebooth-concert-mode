@@ -25,14 +25,14 @@ export function verifyReleaseSignature(releasePublicKeyB64: string, version: str
     }
 }
 
-export const BOOTH_ACTIONS = ['approve', 'lock', 'unlock', 'revoke', 'set_config', 'restart', 'update', 'grant_session', 'end_session'] as const
+export const BOOTH_ACTIONS = ['approve', 'lock', 'unlock', 'revoke', 'set_config', 'restart', 'update', 'grant_session', 'end_session', 'camera_settings', 'test_capture', 'install_frame'] as const
 export type BoothAction = (typeof BOOTH_ACTIONS)[number]
 
 // Owner "login once per booth": a passkey-signed grant_session pins a browser-held P-256 key on this booth until
 // it expires. Everyday actions may then be signed by that key; approve/lock/unlock/revoke/update/grant stay passkey-only.
 export const SESSION_SIG_PREFIX = 'SEBOOTH-SESSION-V1'
 export const SESSION_MAX_MS = 12 * 60 * 60 * 1000
-export const SESSION_ACTIONS: readonly BoothAction[] = ['set_config', 'restart', 'end_session']
+export const SESSION_ACTIONS: readonly BoothAction[] = ['set_config', 'restart', 'end_session', 'camera_settings', 'test_capture', 'install_frame']
 export interface SessionGrant { publicKey: string; expiresAt: number } // publicKey: SPKI DER base64
 
 export interface BoothCommand {

@@ -102,6 +102,8 @@ assert.equal(verifyOwnerAssertion(cfg, sesSign(cfg), [pin], [recPub], [{ ...gran
 assert.equal(verifyOwnerAssertion({ ...cfg, params: { patch: { countdownDuration: 9 } } }, sesSign(cfg), [pin], [recPub], [grant]), 'session signature does not verify')
 const stranger = generateKeyPairSync('ec', { namedCurve: 'P-256' })
 assert.equal(verifyOwnerAssertion(cfg, sesSign(cfg, stranger.privateKey), [pin], [recPub], [grant]), 'session signature does not verify')
+const camCmd = { ...cmd, id: randomUUID(), action: 'camera_settings', params: { iso: '400', shutter: '1/125', preset: 'indoor' } }
+assert.equal(verifyOwnerAssertion(camCmd, sesSign(camCmd), [pin], [recPub], [grant]), null)
 // dangerous actions stay passkey-only, even with a valid session
 for (const action of ['unlock', 'lock', 'approve', 'revoke', 'update', 'grant_session']) {
     const c = { ...cmd, id: randomUUID(), action }
