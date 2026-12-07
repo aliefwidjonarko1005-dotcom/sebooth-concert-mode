@@ -5,7 +5,7 @@ import { hostname } from 'os'
 import {
     GUARD_API_BASE, GUARD_APPROVE_URL, GUARD_ENABLED, OFFLINE_LEASE_MS, OWNER_KEYS, RECOVERY_PUBLIC_KEYS, SERVER_PUBLIC_KEY
 } from '@shared/guardPins'
-import { canonicalJSON, parseBoothCommand, signDeviceRequest, verifyOwnerAssertion, verifyServerResponse, type OwnerAssertion } from './protocol'
+import { canonicalJSON, parseBoothCommand, sessionGrantFrom, signDeviceRequest, verifyOwnerAssertion, verifyServerResponse, type OwnerAssertion, type SessionGrant } from './protocol'
 import { atomicWrite, guardDir, loadIdentity, saveIdentity, wipeIdentity, type Identity } from './identity'
 import { localDay, sessionsToday, setGuardLocked } from './runtime'
 import { configService } from '../services/ConfigService'
@@ -35,6 +35,7 @@ interface GuardState {
     maxSeenTime: number
     usedCommandIds: string[]
     pendingAcks: { id: string; result: string }[]
+    sessionGrants?: SessionGrant[] // owner browser keys allowed to sign everyday commands (see protocol.ts)
 }
 
 export interface GuardView {
@@ -233,6 +234,8 @@ async function heartbeat(): Promise<void> {
 
 // ── owner commands ──
 
+const liveGrants = (): SessionGrant[] => (state.sessionGrants || []).filter(g => g.expiresAt > Date.now())
+
 async function applyCommands(items: { command: unknown; assertion: OwnerAssertion }[]): Promise<void> {
     let revoke = false
     let restart = false
@@ -253,7 +256,7 @@ async function applyCommands(items: { command: unknown; assertion: OwnerAssertio
             cmd.deviceId !== identity?.deviceId ? 'wrong device'
             : cmd.expiresAt < now ? 'expired'
             : cmd.issuedAt > now + CLOCK_SKEW_MS ? 'issued in the future'
-            : verifyOwnerAssertion(cmd, item.assertion, OWNER_KEYS, RECOVERY_PUBLIC_KEYS)
+            : verifyOwnerAssertion(cmd, item.assertion, OWNER_KEYS, RECOVERY_PUBLIC_KEYS, liveGrants())
         if (reason) {
             console.warn(`[Guard] Rejected ${cmd.action} ${cmd.id}: ${reason}`)
             ack(`rejected: ${reason}`)
@@ -272,7 +275,7 @@ async function applyCommands(items: { command: unknown; assertion: OwnerAssertio
                 ack(state.mode === 'active' ? 'ok' : 'ignored: lock is newer than this unlock')
                 break
             case 'lock':
-                Object.assign(state, lockPatch('owner'))
+                Object.assign(state, lockPatch('owner'), { sessionGrants: [] }) // a lock also ends every owner session
                 ack('ok')
                 break
             case 'revoke':
@@ -287,6 +290,18 @@ async function applyCommands(items: { command: unknown; assertion: OwnerAssertio
                 ack('ok')
                 break
             }
+            case 'grant_session': {
+                if (state.mode !== 'active') { ack('ignored: locked'); break }
+                const grant = sessionGrantFrom(cmd)
+                if (!grant) { ack('rejected: bad session key'); break }
+                state.sessionGrants = [...liveGrants().filter(g => g.publicKey !== grant.publicKey), grant].slice(-10)
+                ack('ok')
+                break
+            }
+            case 'end_session':
+                state.sessionGrants = liveGrants().filter(g => g.publicKey !== (cmd.params as { publicKey?: unknown }).publicKey)
+                ack('ok')
+                break
             case 'restart':
                 restart = true
                 ack('ok')
